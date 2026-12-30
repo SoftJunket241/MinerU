@@ -189,7 +189,17 @@ def test_cancelled_host_work_retains_slot_until_sync_operation_finishes(tmp_path
 
     async def scenario() -> None:
         """失效旧任务并排队新任务，确认完成后只有新结果可被消费。"""
-        slot = asyncio.Semaphore(1)
+        queued = asyncio.Event()
+
+        class ObservedSlot(asyncio.Semaphore):
+            """等待第二个任务真正到达转换槽，不假设预检能在固定时间内完成。"""
+
+            async def acquire(self) -> bool:
+                if self.locked():
+                    queued.set()
+                return await super().acquire()
+
+        slot = ObservedSlot(1)
         host: GradioDocumentIO = BlockingDocumentIO()
         client = SimpleNamespace(parse_file=AsyncMock(return_value=ParseResult(middle_json=_middle_json(with_image=False))))
         service = ConversionService(
@@ -204,7 +214,7 @@ def test_cancelled_host_work_retains_slot_until_sync_operation_finishes(tmp_path
             old_run.cancel()
             second = asyncio.create_task(service.execute(new_run, inputs, public_base_url="http://localhost:7860"))
             tasks.append(second)
-            await asyncio.sleep(0.03)
+            await asyncio.wait_for(queued.wait(), timeout=3)
             assert slot.locked() and not first.done() and not second.done()
             assert client.parse_file.await_count == (0 if stage == "range" else 1)
             assert "Queued locally" in new_run.state.message
