@@ -8,6 +8,11 @@
     window.__mineruGradioAppInstalled = APP_SCRIPT_VERSION;
 
     const i18n = window.__mineruI18n = __MINERU_I18N__;
+    // 沙箱内的 srcdoc 初始化时，浏览器可能尚未应用用户的首选语言。
+    document.addEventListener("load", (event) => {
+        if (!event.target?.matches?.("iframe.mineru-rendered-html-frame")) return;
+        event.target.contentWindow?.postMessage({ type: "mineru-outline-locale", locale: i18n.resolveLocale() }, "*");
+    }, true);
     preview("setup", viewerEntry);
     window.__mineruUpload?.localize();
     window.__mineruTier?.localize();
@@ -32,7 +37,7 @@
         let refreshPending = false;
         const observationOptions = {
             childList: true, subtree: true, characterData: true, attributes: true,
-            attributeFilter: ["title", "aria-label", "data-mineru-i18n-en", "data-mineru-i18n-zh"],
+            attributeFilter: ["title", "aria-label", "data-mineru-i18n-en", "data-mineru-i18n-zh", "data-mineru-i18n-vi"],
         };
         const uiObserver = new MutationObserver((mutations) => {
             // 本地计时、选页预览与排队动画无需重新扫描整页，避免递归本地化。

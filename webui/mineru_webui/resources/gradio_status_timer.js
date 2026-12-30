@@ -36,7 +36,8 @@
         }
         const elapsed = Math.max(0, performance.now() - startedAt);
         const display = (Math.round(elapsed / 10) / 100).toFixed(2);
-        const value = i18n.text("processing_elapsed", { elapsed: display });
+        const seconds = i18n.resolveLocale() === "vi" ? display.replace(".", ",") : display;
+        const value = i18n.text("processing_elapsed", { elapsed: seconds });
         if (activeSpan.textContent !== value) activeSpan.textContent = value;
     };
 
@@ -97,8 +98,9 @@
         const setText = (element, key) => {
             if (!element) return;
             element.setAttribute("data-mineru-i18n-key", key);
-            element.setAttribute("data-mineru-i18n-en", i18n.text(key, {}, "en"));
-            element.setAttribute("data-mineru-i18n-zh", i18n.text(key, {}, "zh"));
+            for (const locale of ["en", "zh", "vi"]) {
+                element.setAttribute(`data-mineru-i18n-${locale}`, i18n.text(key, {}, locale));
+            }
             element.textContent = i18n.text(key);
         };
         setText(panel.querySelector(".status-panel-title [data-mineru-i18n-key]"), "status_latest");

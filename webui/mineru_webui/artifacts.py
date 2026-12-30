@@ -224,6 +224,7 @@ def render_html_preview(artifacts: RunArtifacts, *, public_base_url: str) -> str
         value = _prepare_preview_links(value, include_outline=True, public_base_url=public_base_url)
         return (
             '<iframe class="mineru-rendered-html-frame" title="Markdown preview" '
+            'data-mineru-i18n-key="markdown_preview" data-mineru-i18n-attr="title" '
             'sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" '
             f'srcdoc="{html.escape(value, quote=True)}"></iframe>'
         )

@@ -121,7 +121,8 @@ const checkHtmlNavigation = (
     const targetOrigins = [];
     const navigation = {
         style: makeStyle(), offsetHeight: 30,
-        setAttribute() {}, replaceChildren() {}, append() {}
+        setAttribute(key, value) { if (key === "aria-label") this.label = value; },
+        replaceChildren() {}, append() {}
     };
     const selected = {
         style: makeStyle(),
@@ -135,7 +136,7 @@ const checkHtmlNavigation = (
     // 记录实际发送目标，验证 ready 与后续消息使用同一规范化来源。
     const htmlParent = { postMessage: (_message, origin) => targetOrigins.push(origin) };
     const context = {
-        parent: htmlParent, navigator: { language: "en" }, innerHeight: 600, URL, cancelAnimationFrame() {},
+        parent: htmlParent, navigator: { languages: ["vi-VN"], language: "en" }, innerHeight: 600, URL, cancelAnimationFrame() {},
         document: {
             querySelectorAll: () => [selected],
             createElement: tag => tag === "nav" ? navigation : { setAttribute() {}, addEventListener() {} },
@@ -148,13 +149,14 @@ const checkHtmlNavigation = (
     };
     vm.runInNewContext(`${motionScript}
 (${htmlScript})(${JSON.stringify({
-        pageLabels: ["Source page", "来源页"], documentId: "one", parentOrigin: configuredOrigin, initialPageIdx: 2,
+        pageLabels: ["Source page", "来源页", "Trang gốc"], documentId: "one", parentOrigin: configuredOrigin, initialPageIdx: 2,
         layoutRegions: [
             { ...entry.sources[0], type: "image_body", child_path: [1], bbox: [0.2, 0.1, 0.6, 0.16], color: [0.2, 0.4, 0.9] },
             { ...entry.sources[1], color: [0.6, 0.05, 0.3] },
             { ...entry.sources[2], color: [0, 0.6, 0.1] }
         ]
     })})`, context);
+    assert.equal(navigation.label, "Trang gốc");
     assert.deepEqual(targetOrigins, [eventOrigin]);
     htmlHandlers.message({ source: htmlParent, origin: eventOrigin, data: {
         channel: "mineru-trace", documentId: "one", type: "request-ready"
