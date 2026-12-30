@@ -3,8 +3,9 @@
     const article = document.querySelector("article.docvortex-document");
     const headings = [...article.querySelectorAll("[data-mineru-outline-label]")];
     if (!headings.length) return;
-    const language = navigator.languages?.[0] || navigator.language || "";
-    const locale = /^zh(?:-|$)/i.test(language) ? 1 : 0;
+    const language = (navigator.languages?.[0] || navigator.language || "").split("-")[0].toLowerCase();
+    const indexOf = (code) => code === "vi" ? 2 : code === "zh" ? 1 : 0;
+    let locale = indexOf(language);
     const wide = window.matchMedia("(min-width: 900px)");
     const controller = new AbortController();
     const { signal } = controller;
@@ -81,6 +82,20 @@
         expand(entry, !entry.children.hidden);
         branch.addEventListener("click", () => expand(entry, entry.children.hidden), { signal });
     }
+
+    // 只同步自有按钮的语言，不改写原文标题或重置目录展开状态。
+    window.addEventListener("message", (event) => {
+        if (event.source !== parent || event.data?.type !== "mineru-outline-locale") return;
+        const next = indexOf(event.data.locale);
+        if (next === locale) return;
+        locale = next;
+        toggle.textContent = labels.title[locale];
+        toggle.setAttribute("aria-label", labels.title[locale]);
+        panel.setAttribute("aria-label", labels.title[locale]);
+        for (const entry of entries) {
+            if (entry.branch) expand(entry, !entry.children.hidden);
+        }
+    }, { signal });
 
     // 仅调整目录自己的滚动条，避免 scrollIntoView 带动外层 Gradio。
     const revealActive = () => {

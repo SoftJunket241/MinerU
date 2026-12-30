@@ -17,7 +17,9 @@
 .mineru-tier-label { display: flex; align-items: center; justify-self: start; gap: 6px; }
 .mineru-tier-title, .mineru-tier-current { font-size: 14px; line-height: 24px; font-weight: 500; }
 .mineru-tier-title { white-space: nowrap; }
-.mineru-tier-current { justify-self: center; color: var(--tier-accent); text-align: center; white-space: nowrap; }
+.mineru-tier-capsule:lang(vi):not(.is-wide) { padding-inline: 12px; }
+.mineru-tier-capsule:lang(vi):not(.is-wide) .mineru-tier-current { font-size: 13px; }
+.mineru-tier-current { justify-self: center; min-width: 0; color: var(--tier-accent); text-align: center; overflow-wrap: anywhere; }
 .mineru-tier-capsule .mineru-tier-device { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 30px; height: 36px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 8px; box-shadow: none; background: transparent; color: var(--tier-muted); cursor: pointer; }
 .mineru-tier-capsule .mineru-tier-device:hover { background: var(--tier-hover); }
 .mineru-tier-device svg { display: block; width: 16px; height: 16px; }

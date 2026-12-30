@@ -307,6 +307,7 @@ def build_html_preview(payload: bytes) -> str:
     width_attribute = f' data-mineru-source-content-width="{width_hint}"' if width_hint else ""
     frame = (
         f'<iframe class="mineru-source-frame"{width_attribute} title="HTML preview" '
+        'data-mineru-i18n-key="html_preview" data-mineru-i18n-attr="title" '
         'sandbox="allow-scripts allow-popups" referrerpolicy="no-referrer" '
         f'srcdoc="{html.escape(document, quote=True)}"></iframe>'
     )

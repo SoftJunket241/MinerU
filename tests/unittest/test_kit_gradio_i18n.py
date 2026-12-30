@@ -1,12 +1,14 @@
-"""双语初始化、动态文案与转换期间保留预览的行为回归。"""
+"""多语言初始化、动态文案与转换期间保留预览的行为回归。"""
 
 from __future__ import annotations
 
 import asyncio
+import html
 import json
 import shutil
 import subprocess
 from pathlib import Path
+from string import Formatter
 from types import SimpleNamespace
 
 import pytest
@@ -19,7 +21,7 @@ from test_kit_gradio import _middle_json
 
 
 def test_i18n_launch_and_component_contract(tmp_path: Path) -> None:
-    """词典必须进入实际启动参数；OCR 说明在两个语言下都只有指定的一句话。"""
+    """词典必须进入实际启动参数；OCR 说明在各语言下都只有指定的一句话。"""
     demo = build_gradio_app(
         SimpleNamespace(),
         V1ServerCapabilities("http://localhost:1", ("flash",), ("zip",), ("file_id",)),
@@ -28,16 +30,49 @@ def test_i18n_launch_and_component_contract(tmp_path: Path) -> None:
     )
     dictionary = demo._mineru_kit_launch_kwargs["i18n"].translations_dict
     assert dictionary == translations()
+    assert dictionary["vi-VN"] == dictionary["vi"]
     assert dictionary["zh-TW"] == dictionary["zh-CN"]
     # 只注册项目命名空间，原生组件的日语等词典继续由 Gradio 管理。
-    assert set(dictionary) == {"en", "zh", "zh-CN", "zh-TW"}
+    assert set(dictionary) == {"en", "zh", "zh-CN", "zh-TW", "vi", "vi-VN"}
     assert all(key.startswith("mineru.") for locale in dictionary.values() for key in locale)
     checkbox = next(block for block in demo.blocks.values() if block.__class__.__name__ == "Checkbox")
     assert checkbox.info.key == "mineru.force_ocr_info"
     assert dictionary["zh-CN"][checkbox.info.key] == "忽略 PDF 文本层并进行 OCR"
     assert dictionary["en"][checkbox.info.key] == "Ignore the PDF text layer and perform OCR"
+    assert dictionary["vi"][checkbox.info.key] == "Bỏ qua lớp văn bản của tệp PDF và nhận dạng ký tự quang học (OCR)"
     assert "__MINERU_I18N__" not in demo._mineru_kit_js
     assert "__MINERU_STATUS_TIMER__" not in demo._mineru_kit_js
+
+
+def test_vietnamese_catalog_and_status_messages() -> None:
+    """每条译文在 Gradio 与 HTML 中可用，动态参数保持一致，外部消息不改写。"""
+    formatter = Formatter()
+    dictionary = translations()["vi"]
+    for key, (english, chinese, vietnamese) in MESSAGES.items():
+        assert vietnamese.strip() and dictionary[f"mineru.{key}"] == vietnamese
+        fields = sorted(name for _, name, _, _ in formatter.parse(english) if name is not None)
+        for text in (chinese, vietnamese):
+            assert sorted(name for _, name, _, _ in formatter.parse(text) if name is not None) == fields, key
+        values = dict.fromkeys(fields, "Ảnh $& 01")
+        rendered = localized_text(key, **values)
+        assert f'data-mineru-i18n-vi="{html.escape(vietnamese.format(**values), quote=True)}"' in rendered
+
+    for raw, expected in [
+        ("Queued locally...", "Đang chờ trên máy này..."),
+        ("Queued on server.", "Đang chờ trên máy chủ."),
+        ("Processing on server (1.25s)", "Máy chủ đang xử lý (1,25 giây)"),
+        ("Completed (0.05s)", "Đã hoàn tất (0,05 giây)"),
+        ("Failed: No input file", "Thất bại: Bạn chưa chọn tệp."),
+        ("Failed: unsupported file type '.abc'", "Thất bại: Không hỗ trợ loại tệp '.abc'"),
+        ("Failed: server task canceled", "Thất bại: Tác vụ trên máy chủ đã bị hủy."),
+        ("Failed: page_range_invalid: 单次最多解析 20 页，当前选择了 25 页。", "tối đa 20 trang. Bạn đã chọn 25 trang."),
+        ("Failed: Tier 'basic' is not available in the configured V1 API server", "không hỗ trợ mức phân tích 'basic'"),
+        ('Failed: <b>"Tệp $& 中文"</b>', 'Thất bại: <b>"Tệp $& 中文"</b>'),
+    ]:
+        value = localized_message(raw)
+        vi = value.split('data-mineru-i18n-vi="', 1)[1].split('"', 1)[0]
+        assert expected in html.unescape(vi)
+        assert "<b>" not in value
 
 
 def test_bilingual_errors_and_html_keep_untrusted_details_as_text() -> None:

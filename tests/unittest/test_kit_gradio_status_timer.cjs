@@ -71,6 +71,9 @@ assert.equal(remounted.textContent, "Processing on server (0.06s)");
 assert.equal(first.hasAttribute("data-mineru-local-timer"), false);
 assert.equal(stopped, 0);
 
+context.navigator.languages = ["vi-VN"];
+tick();
+assert.equal(remounted.textContent, "Máy chủ đang xử lý (0,06 giây)");
 context.navigator.languages = ["zh-CN"];
 now = 125;
 tick();
@@ -191,6 +194,7 @@ assert.equal(tick, null);
 assert.equal(titleSpan.textContent, "最新状态");
 assert.equal(preparingSpan.textContent, "正在准备请求…");
 assert.equal(preparingSpan.getAttribute("data-mineru-i18n-key"), "preparing_request");
+assert.equal(preparingSpan.getAttribute("data-mineru-i18n-vi"), "Đang chuẩn bị yêu cầu…");
 assert.equal(latestAttributes.size, 0);
 assert.ok(steps[0].values.has("is-active"));
 assert.ok(steps.slice(1).every((step) => step.values.has("is-pending")));

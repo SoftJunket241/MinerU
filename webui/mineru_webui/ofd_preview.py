@@ -20,6 +20,7 @@ def build_ofd_preview(payload: bytes) -> str:
     )
     document = document.replace("<head>", "<head>" + style, 1)
     return (
-        '<iframe class="mineru-source-frame" title="OFD preview" sandbox="" '
+        '<iframe class="mineru-source-frame" title="OFD preview" '
+        'data-mineru-i18n-key="ofd_preview" data-mineru-i18n-attr="title" sandbox="" '
         f'srcdoc="{html.escape(document, quote=True)}"></iframe>'
     )

@@ -2,7 +2,9 @@
 (config) => {
     // 与 MessageEvent.origin 使用同一 URL 规范化规则，统一默认端口和域名大小写。
     const parentOrigin = new URL(config.parentOrigin).origin;
-    let pageLabel = config.pageLabels[navigator.language.startsWith("zh") ? 1 : 0];
+    const language = (navigator.languages?.[0] || navigator.language || "").split("-")[0].toLowerCase();
+    const locale = language === "vi" ? 2 : language === "zh" ? 1 : 0;
+    let pageLabel = config.pageLabels[locale];
     const nodes = new Map();
     const entries = [];
     const readingBlocks = [];
