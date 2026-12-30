@@ -9,6 +9,8 @@ mineru-kit webui
 
 Open the address printed in the terminal.
 
+MinerU uses the first language in your browser’s preferences. Select Vietnamese (`vi` or `vi-VN`) and reload the page for a Vietnamese interface. Chinese locales use Simplified Chinese. Other languages fall back to English. This setting leaves document content and filenames unchanged.
+
 ??? note "Advanced: External API & concurrency settings"
     By default the WebUI starts a local Router and one parsing worker. To submit files to an existing V1 service, run `mineru-kit webui --api-url http://127.0.0.1:8000`.
 
