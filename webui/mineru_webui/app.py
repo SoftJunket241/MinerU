@@ -202,6 +202,8 @@ _KIT_MENU_CSS = """
 }
 .mineru-source-stage {
     display: block; width: 100%; height: 100%; min-height: 0; transform-origin: 0 0;
+    /* 仅在 HTML/MHTML 文档背景透明时提供白底，避免暗色主题下默认黑字不可读。 */
+    background-color: white;
 }
 .mineru-pdf-frame, .mineru-source-frame, .mineru-epub-frame, .mineru-native-frame {
     display: block; width: 100%; height: 100%; min-height: 0; border: 0;

@@ -1210,6 +1210,8 @@ def test_build_gradio_app_exposes_html_tab_and_download_menu(tmp_path: Path) -> 
     # Safari 不能直接缩放源 iframe；固定 viewport 与可缩放舞台必须随应用 CSS 一起注入。
     assert ".mineru-source-viewport" in app._mineru_kit_css
     assert ".mineru-source-stage" in app._mineru_kit_css
+    stage_css = app._mineru_kit_css.split(".mineru-source-stage {", 1)[1].split("}", 1)[0]
+    assert "background-color: white;" in stage_css
     assert "flex: 0 0 auto !important;" in app._mineru_kit_css
     assert sum(1 for dependency in app.config["dependencies"] if dependency.get("queue") is True) >= 7
 
