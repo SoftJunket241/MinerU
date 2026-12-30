@@ -207,6 +207,7 @@ def persist_parse_result(
         artifacts.structured_content_path.write_text(
             json.dumps(structured, ensure_ascii=False, indent=2),
             encoding="utf-8",
+            newline="\n",
         )
 
     return artifacts

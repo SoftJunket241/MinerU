@@ -21,7 +21,7 @@ from test_kit_gradio import _middle_json, _pdf_bytes
 
 def test_pdf_preparation_preserves_bytes_and_image_has_one_pdf(tmp_path: Path) -> None:
     """PDF 原字节保存，图片预览与解析使用同一文件并保留原始类型。"""
-    pdf = tmp_path / "中文 #?.pdf"
+    pdf = tmp_path / ("Ảnh 中文 #？.pdf" if sys.platform == "win32" else "Ảnh 中文 #?.pdf")
     pdf.write_bytes(_pdf_bytes(3))
     prepared = prepare_source(pdf, source_id="a" * 32, output_root=tmp_path)
     assert prepared.source_path.read_bytes() == pdf.read_bytes()
