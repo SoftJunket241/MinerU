@@ -1,5 +1,5 @@
 (tiers, flashOnlyExtensions, imageExtensions, maxPages, file, position, metadata, previous, selection, tierSelection, sourceReady,
-    startValue = null, endValue = null, preset = false) => {
+    startValue = null, endValue = null, preset = false, receipt = "") => {
     // 纯前端状态转换：经原生组件事件读写值，不逐次向 Python 发送拖动请求。
     // 内部元数据使用 JSON 文本，避免不同 Gradio 版本的 JSON 组件封装差异。
     const { text, message } = window.__mineruI18n;
@@ -81,8 +81,11 @@
     const limitText = maxPages === null ? text("page_unlimited") : text("page_limit", { count: maxPages });
     const selectionText = `<span class="mineru-page-selected-count" data-mineru-page-live>${count ? selected : "–"}</span> / `
         + text("page_count", { count: count || "–" });
+    // 准备失败时没有就绪路径，也不会再触发页数查询；只显示本次选择的错误。
+    const prepared = JSON.parse(receipt || "{}");
+    const failed = prepared?.error && prepared.path === path && prepared.id === window.__mineruPdfPreview?.sourceId;
     const intervalText = count ? (start === end ? text("page_single", { page: start }) : text("page_interval", { start, end }))
-        : text(state.error ? "page_read_failed_short" : "reading_pages");
+        : text(state.error || failed ? "page_read_failed_short" : "reading_pages");
     const summary = `<div class="mineru-page-values" data-range-visible="${visible}" data-start-handle="${state.start_handle}">`
         + `<span class="mineru-page-heading"><span class="mineru-page-title">${text("page_range")}</span>`
         + `<span class="mineru-page-limit" title="${escapeHtml(limitText)}">${limitText}</span></span>`

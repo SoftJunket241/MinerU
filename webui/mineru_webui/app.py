@@ -952,6 +952,7 @@ def build_gradio_app(
 
         # 文件页数只在上传后读取；前端缓存元数据，tier 切换和拖动不发起 Python 请求。
         range_inputs = [
+            source_preparation_receipt,
             input_file,
             tier_control,
             page_metadata,
@@ -988,6 +989,7 @@ def build_gradio_app(
                 input_file.change,
                 tier_control.input,
                 page_metadata.change,
+                source_preparation_receipt.change,
                 page_control.input,
                 source_ready.change,
                 page_start.submit,
@@ -998,7 +1000,7 @@ def build_gradio_app(
             fn=None,
             inputs=range_inputs,
             outputs=range_outputs,
-            js=f"(...args) => ({range_script})({range_args}, ...args)",
+            js=f"(receipt, ...args) => ({range_script})({range_args}, ...args, false, receipt)",
             trigger_mode="always_last",
             **private_event_kwargs,
         )
@@ -1007,7 +1009,7 @@ def build_gradio_app(
             fn=None,
             inputs=range_inputs,
             outputs=range_outputs,
-            js=f"(...args) => ({range_script})({range_args}, ...args, true)",
+            js=f"(receipt, ...args) => ({range_script})({range_args}, ...args, true, receipt)",
             **private_event_kwargs,
         )
 

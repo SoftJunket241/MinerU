@@ -151,8 +151,11 @@
                 if (!receipt || receipt.id !== state.sourceId || receipt.path !== state.source) return skip();
                 // 空路径只表示旧源已失效，不能把这类回执当作上传或准备成功。
                 if (!receipt.path) return "";
-                window.__mineruUpload?.prepared(receipt.error);
-                if (receipt.error) { if (!state.frame) notice(receipt.error, true); return ""; }
+                const error = receipt.error === "Expected PDF bytes"
+                    ? window.__mineruI18n.text("pdf_invalid")
+                    : window.__mineruI18n.message?.(receipt.error) || receipt.error;
+                window.__mineruUpload?.prepared(error);
+                if (error) { if (!state.frame) notice(error, true); return ""; }
                 // 已显示的结果 PDF 优先。快速查看可在解析完成后独立就绪。
                 if ((!state.result || isQuickLookSource()) && receipt.pdf) {
                     if (receipt.replace_preview) dispose();

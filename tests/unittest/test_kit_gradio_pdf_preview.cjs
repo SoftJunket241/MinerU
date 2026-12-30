@@ -72,7 +72,10 @@ for (const id of ["run-one", "run-two"]) {
 }
 assert.deepEqual(activations.map(values => [...values]), [["run-one", "local-one"], ["run-two", "local-one"]]);
 assert.equal(disposed, 0);
+assert.equal(invoke("prepared", JSON.stringify({ ...ticket, error: "Expected PDF bytes" })), "");
+assert.equal(window.__mineruUpload.error, "pdf_invalid");
 invoke("prepared", JSON.stringify({ ...ticket, error: "copy failed" }));
+assert.equal(window.__mineruUpload.error, "copy failed");
 assert.equal(host.children[0], originalFrame);
 invoke("clear");
 assert.equal(disposed, 1);

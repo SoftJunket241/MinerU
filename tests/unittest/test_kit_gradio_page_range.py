@@ -355,7 +355,12 @@ def test_native_range_components_and_frontend_only_events(tmp_path: Path) -> Non
     events = [event for event in demo.config["dependencies"] if (control._id, "input") in event["targets"]]
     assert len(events) == 1 and events[0]["backend_fn"] is False and events[0]["queue"] is False
     assert events[0]["trigger_mode"] == "always_last"
-    assert len(events[0]["targets"]) == 9
+    # 准备失败时没有 source_ready 事件，必须由当前回执结束“正在读取页数”状态。
+    prepare = next(fn for fn in demo.fns.values() if fn.name == "prepare_uploaded_source")
+    receipt_id = prepare.outputs[0]._id
+    assert len(events[0]["targets"]) == 10
+    assert (receipt_id, "change") in events[0]["targets"]
+    assert events[0]["inputs"][0] == receipt_id
     assert events[0]["outputs"][0] == control._id
     numbers = [block for block in demo.blocks.values() if "mineru-page-number" in (block.elem_classes or [])]
     assert len(numbers) == 2

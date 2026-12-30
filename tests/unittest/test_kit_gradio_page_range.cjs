@@ -350,3 +350,15 @@ for (const count of [1, 12, 20, 100]) {
     }
 }
 console.log("Page range frontend cases passed (including 16000 boundary transitions).");
+
+// 准备失败时只显示当前文件的错误，过期回执不得影响下一次选择。
+{
+    window.__mineruPdfPreview = { sourceId: "current" };
+    const invalid = id => reduce(["flash"], [], [], 20, "/test.pdf", 0, "{}", "{}", "{}",
+        JSON.stringify({ tier: "flash", locked: false }), "", null, null, false,
+        JSON.stringify({ path: "/test.pdf", error: "Expected PDF bytes", id }));
+    assert.ok(invalid("current")[1].includes(window.__mineruI18n.text("page_read_failed_short")));
+    assert.equal(invalid("current")[4].interactive, false);
+    assert.ok(invalid("previous")[1].includes(window.__mineruI18n.text("reading_pages")));
+    delete window.__mineruPdfPreview;
+}
